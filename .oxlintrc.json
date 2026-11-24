@@ -24,7 +24,14 @@
     ],
     "sort-imports": "off",
     "no-magic-numbers": "off",
-    "import/no-default-export": "off"
+    "import/no-default-export": "off",
+    "import/prefer-default-export": "off",
+    "import/no-named-export": "off",
+    "import/unambiguous": "off",
+    "eslint/no-ternary": "off",
+    "eslint/one-var": "off",
+    "eslint/sort-keys": "off",
+    "typescript/explicit-function-return-type": "off"
   },
   "overrides": [
     {
