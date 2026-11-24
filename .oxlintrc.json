@@ -16,19 +16,13 @@
         "case": "kebabCase"
       }
     ],
-    "sort-imports": [
-      "error",
-      {
-        "allowSeparatedGroups": true,
-        "ignoreCase": true
-      }
-    ],
     "import/no-unassigned-import": [
       "error",
       {
         "allow": ["**/*.css", "**/*.scss", "**/*.sass", "**/*.less"]
       }
     ],
+    "sort-imports": "off",
     "no-magic-numbers": "off",
     "import/no-default-export": "off"
   },
