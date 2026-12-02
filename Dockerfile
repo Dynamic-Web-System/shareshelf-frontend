@@ -10,7 +10,7 @@ COPY . .
 
 RUN npm run build
 
-FROM nginx:1.31-alpine3.24-slim
+FROM nginxinc/nginx-unprivileged:1.31-alpine3.24-slim
 
 COPY --from=builder /app/dist /app
 
