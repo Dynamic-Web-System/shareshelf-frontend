@@ -57,3 +57,22 @@ jobs:
           context: .
           push: true
           tags: ${{ env.IMAGE }}:${{ github.sha }}
+
+      # Deployment: write the new tag into the gitops repository (Argo CD then deploys it).
+      # Requires the repository secret GITOPS_TOKEN (write access to the gitops repository).
+      - uses: actions/checkout@v7
+        with:
+          repository: dynamic-web-system/gitops
+          token: ${{ secrets.GITOPS_TOKEN }}
+          path: gitops
+
+      - name: Update the tag in the GitOps repository
+        working-directory: gitops
+        run: |
+          yq -i '.image.tag = "${{ github.sha }}"' apps/frontend/values.yaml
+          git diff --quiet && exit 0
+          git config user.name "ci-bot"
+          git config user.email "ci-bot@users.noreply.github.com"
+          git commit -am "frontend: ${{ github.sha }}"
+          for i in 1 2 3; do git pull --rebase && git push && exit 0; sleep 3; done
+          exit 1
