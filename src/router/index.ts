@@ -1,4 +1,7 @@
+import { useKeycloak } from '@dsb-norge/vue-keycloak-js';
 import { createRouter, createWebHistory } from 'vue-router';
+
+import { keycloakReady } from '@/keycloak';
 
 const INITIAL_TITLE = document.title;
 
@@ -11,11 +14,35 @@ const router = createRouter({
       component: () => import('@/view/HomeView.vue'),
       meta: { title: 'Home' },
     },
+    {
+      path: '/need-auth',
+      name: 'NeedAuth',
+      component: () => import('@/view/NeedAuthView.vue'),
+      meta: { title: 'Need Auth', requiresAuth: true },
+    },
   ],
 });
 
-router.beforeEach((to) => {
+router.beforeEach(async (to) => {
   const { title } = to.meta;
+
+  if (to.meta.requiresAuth) {
+    await keycloakReady;
+    const keycloak = useKeycloak();
+
+    if (!keycloak.authenticated) {
+      await keycloak.login?.({ redirectUri: location.href });
+      return false;
+    }
+
+    // Clear the fragment left by Keycloak.
+    if (to.hash) {
+      return {
+        ...to,
+        hash: '',
+      };
+    }
+  }
 
   const resolvedTitle = typeof title === 'function' ? title(to) : title;
   document.title = `${resolvedTitle} \u00B7 ${INITIAL_TITLE}`;
