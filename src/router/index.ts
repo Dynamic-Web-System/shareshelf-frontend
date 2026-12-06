@@ -20,6 +20,21 @@ const router = createRouter({
       component: () => import('@/view/NeedAuthView.vue'),
       meta: { title: 'Need Auth', requiresAuth: true },
     },
+
+    // Resource Service routes
+    {
+      path: '/resource-home',
+      name: 'ResourceHome',
+      component: () => import('@/view/ResourceHomeView.vue'),
+      meta: { title: 'Resource Home', requiresAuth: false },
+    },
+
+        {
+      path: '/resource-home/:id',
+      name: 'ResourceDetails',
+      component: () => import('@/view/ResourceDetailsView.vue'),
+      meta: { title: 'Resource Details', requiresAuth: false },
+    },
   ],
 });
 
