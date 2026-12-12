@@ -1,12 +1,16 @@
 <script lang="ts" setup>
 import { useKeycloak } from '@dsb-norge/vue-keycloak-js';
-import { RouterLink } from 'vue-router';
+import { RouterLink, useRouter } from 'vue-router';
 
 const keycloak = useKeycloak();
+const router = useRouter();
 
 const login = () => keycloak.login?.({ redirectUri: location.href });
 const register = () => keycloak.register?.({ redirectUri: location.href });
-const logout = () => keycloak.logoutFn?.();
+const logout = async () => {
+  await router.replace({ name: 'Home' });
+  await keycloak.logoutFn?.();
+};
 </script>
 
 <template>
@@ -19,9 +23,9 @@ const logout = () => keycloak.logoutFn?.();
 
         <div v-if="keycloak.ready" class="ms-auto">
           <template v-if="keycloak.authenticated">
-            <span class="navbar-text me-3">{{
-              keycloak.fullName || keycloak.userName
-            }}</span>
+            <RouterLink :to="{ name: 'Me' }" class="btn btn-link me-2">
+              {{ keycloak.fullName || keycloak.userName }}
+            </RouterLink>
             <button
               type="button"
               class="btn btn-outline-secondary"

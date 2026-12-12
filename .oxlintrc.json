@@ -33,6 +33,7 @@
     "eslint/one-var": "off",
     "eslint/sort-keys": "off",
     "eslint/max-statements": "off",
+    "eslint/no-alert": "off",
     "typescript/explicit-function-return-type": "off",
     "oxc/no-optional-chaining": "off",
     "oxc/no-async-await": "off",
