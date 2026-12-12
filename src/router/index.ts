@@ -29,7 +29,7 @@ const router = createRouter({
       meta: { title: 'Resource Home', requiresAuth: false },
     },
 
-        {
+    {
       path: '/resource-home/:id',
       name: 'ResourceDetails',
       component: () => import('@/view/ResourceDetailsView.vue'),
