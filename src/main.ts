@@ -1,6 +1,7 @@
 import VueKeyCloak from '@dsb-norge/vue-keycloak-js';
 import { createApp } from 'vue';
 
+import 'bootstrap/dist/css/bootstrap.min.css';
 import '@/style.css';
 import App from '@/App.vue';
 import { setKeycloakReady } from '@/keycloak';
