@@ -15,7 +15,7 @@ const deleteAccount = async () => {
       headers: {
         Authorization: `Bearer ${token}`,
       },
-    })
+    });
     if (!response.ok) {
       alert('Failed to delete account');
       return;
@@ -49,7 +49,11 @@ const deleteAccount = async () => {
     </p>
 
     <div class="border-top mt-4">
-      <button type="button" class="btn-solid theme-danger mt-4" @click="deleteAccount">
+      <button
+        type="button"
+        class="btn-solid theme-danger mt-4"
+        @click="deleteAccount"
+      >
         Delete my account
       </button>
     </div>
