@@ -1,12 +1,56 @@
 <script lang="ts" setup>
+import { useKeycloak } from '@dsb-norge/vue-keycloak-js';
 import { onMounted, ref } from 'vue';
 
-import { getResources } from '@/api/resources';
+import { createResource, getResources } from '@/api/resources';
 import type { Resource } from '@/types/resources';
 
+const keycloak = useKeycloak();
 const resources = ref<Resource[]>([]);
 const loading = ref(true);
 const error = ref('');
+const showForm = ref(false);
+const saving = ref(false);
+const createError = ref('');
+const name = ref('');
+const description = ref('');
+const availableFrom = ref('');
+const availableUntil = ref('');
+
+const resetForm = () => {
+  name.value = '';
+  description.value = '';
+  availableFrom.value = '';
+  availableUntil.value = '';
+  createError.value = '';
+};
+
+const toggleForm = () => {
+  showForm.value = !showForm.value;
+  resetForm();
+};
+
+const submitResource = async () => {
+  createError.value = '';
+  saving.value = true;
+  try {
+    // The datetime-local value has no time zone, so toISOString() makes it UTC
+    const created = await createResource({
+      name: name.value,
+      description: description.value,
+      available_from: new Date(availableFrom.value).toISOString(),
+      available_until: new Date(availableUntil.value).toISOString(),
+    });
+    resources.value.push(created);
+    resetForm();
+    showForm.value = false;
+  } catch (error_) {
+    createError.value =
+      error_ instanceof Error ? error_.message : 'Something went wrong';
+  } finally {
+    saving.value = false;
+  }
+};
 
 const formatDate = (iso: string) =>
   new Date(iso).toLocaleDateString([], {
@@ -30,6 +74,59 @@ onMounted(async () => {
 <template>
   <div class="page">
     <div class="container">
+      <template v-if="keycloak.authenticated">
+        <button
+          class="btn btn-primary btn-sm"
+          type="button"
+          @click="toggleForm"
+        >
+          {{ showForm ? 'Cancel' : 'Add resource' }}
+        </button>
+
+        <form v-if="showForm" class="add-form" @submit.prevent="submitResource">
+          <input
+            v-model="name"
+            class="form-control form-control-sm"
+            maxlength="100"
+            placeholder="Name"
+            required
+          />
+          <textarea
+            v-model="description"
+            class="form-control form-control-sm"
+            placeholder="Description"
+            rows="2"
+          />
+          <label class="form-label">
+            Available from
+            <input
+              v-model="availableFrom"
+              class="form-control form-control-sm"
+              required
+              type="datetime-local"
+            />
+          </label>
+          <label class="form-label">
+            Available until
+            <input
+              v-model="availableUntil"
+              :min="availableFrom"
+              class="form-control form-control-sm"
+              required
+              type="datetime-local"
+            />
+          </label>
+          <p v-if="createError" class="message error">{{ createError }}</p>
+          <button
+            :disabled="saving"
+            class="btn btn-success btn-sm"
+            type="submit"
+          >
+            {{ saving ? 'Saving…' : 'Create' }}
+          </button>
+        </form>
+      </template>
+
       <p v-if="loading" class="message">Loading…</p>
       <p v-else-if="error" class="message error">{{ error }}</p>
       <p v-else-if="resources.length === 0" class="message">
@@ -136,6 +233,23 @@ onMounted(async () => {
   display: flex;
   flex-direction: column;
   gap: 2px;
+}
+
+.add-form {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  border: 1px solid #6c757d;
+  border-radius: 4px;
+  background: #f8f9fa;
+  font-size: 12px;
+}
+
+.add-form .form-label {
+  margin: 0;
+  width: 100%;
 }
 
 .message {

@@ -1,8 +1,16 @@
 import type { Resource } from '@/types/resources';
+import { authFetch } from '@/api/auth-fetch';
 
 // The shape resource-service sends (Python uses snake_case names).
 interface ResourceResponse {
   id: number;
+  name: string;
+  description: string;
+  available_from: string;
+  available_until: string;
+}
+
+interface NewResource {
   name: string;
   description: string;
   available_from: string;
@@ -34,6 +42,18 @@ export const getResource = async (id: number): Promise<Resource> => {
   }
   if (!response.ok) {
     throw new Error(`Could not load resource (HTTP ${response.status})`);
+  }
+  return toResource((await response.json()) as ResourceResponse);
+};
+
+export const createResource = async (input: NewResource): Promise<Resource> => {
+  const response = await authFetch('/resources/', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(input),
+  });
+  if (!response.ok) {
+    throw new Error(`Could not create resource (HTTP ${response.status})`);
   }
   return toResource((await response.json()) as ResourceResponse);
 };
