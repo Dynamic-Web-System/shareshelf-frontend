@@ -83,7 +83,10 @@ onMounted(async () => {
           >
             {{ showForm ? 'Cancel' : 'Add resource' }}
           </button>
-          <RouterLink :to="{ name: 'MyBookings' }" class="btn btn-primary btn-sm">
+          <RouterLink
+            :to="{ name: 'MyBookings' }"
+            class="btn btn-primary btn-sm"
+          >
             My bookings
           </RouterLink>
           <RouterLink

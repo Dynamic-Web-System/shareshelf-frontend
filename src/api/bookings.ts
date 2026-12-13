@@ -1,7 +1,6 @@
-import type { TimeWindow } from '@/types/resources';
-import type { Booking } from '@/types/booking';
 import { authFetch } from '@/api/auth-fetch';
-
+import type { Booking } from '@/types/booking';
+import type { TimeWindow } from '@/types/resources';
 
 // The part of a booking-service answer this file needs.
 interface BookedWindowResponse {

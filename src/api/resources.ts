@@ -1,5 +1,5 @@
-import type { Resource } from '@/types/resources';
 import { authFetch } from '@/api/auth-fetch';
+import type { Resource } from '@/types/resources';
 
 // The shape resource-service sends (Python uses snake_case names).
 interface ResourceResponse {
@@ -25,7 +25,7 @@ const toResource = (data: ResourceResponse): Resource => ({
   description: data.description,
   availableFrom: data.available_from,
   availableUntil: data.available_until,
-  ownerId: data.owner_id
+  ownerId: data.owner_id,
 });
 
 export const getResources = async (): Promise<Resource[]> => {

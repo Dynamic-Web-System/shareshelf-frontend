@@ -1,7 +1,7 @@
 <script lang="ts" setup>
+import { useKeycloak } from '@dsb-norge/vue-keycloak-js';
 import { computed, nextTick, onMounted, ref, useTemplateRef } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import { useKeycloak } from '@dsb-norge/vue-keycloak-js';
 
 import { createBooking, getBookedWindows } from '@/api/bookings';
 import { getResource, deleteResource } from '@/api/resources';
@@ -13,7 +13,6 @@ const saving = ref(false);
 const createError = ref('');
 const bookStart = ref('');
 const bookEnd = ref('');
-
 
 // A coloured block in one day column of the calendar.
 interface CalendarBlock {
@@ -197,7 +196,7 @@ const submitBooking = async () => {
     booked.value.push(created);
     resetForm();
     showForm.value = false;
-    await scrollToFirstBooking()
+    await scrollToFirstBooking();
   } catch (error_) {
     createError.value =
       error_ instanceof Error ? error_.message : 'Something went wrong';
@@ -266,9 +265,6 @@ onMounted(async () => {
   }
   await scrollToFirstBooking();
 });
-
-
-
 </script>
 
 <template>
@@ -338,46 +334,50 @@ onMounted(async () => {
           </div>
         </div>
         <template v-if="keycloak.authenticated">
-        <button
-          class="btn btn-primary btn-sm"
-          type="button"
-          @click="toggleForm"
-        >
-          {{ showForm ? 'Cancel' : 'Book this resource' }}
-        </button>
-        <form v-if="showForm" class="add-form" @submit.prevent="submitBooking">
-          <label class="form-label">
-            Available from
-            <input
-              v-model="bookStart"
-              :max="maxTime"
-              :min="minTime"
-              class="form-control form-control-sm"
-              required
-              type="datetime-local"
-            />
-          </label>
-          <label class="form-label">
-            Available until
-            <input
-              v-model="bookEnd"
-              :max="maxTime"
-              :min="bookStart || minTime"
-              class="form-control form-control-sm"
-              required
-              type="datetime-local"
-            />
-          </label>
-          <p v-if="createError" class="message error">{{ createError }}</p>
           <button
-            :disabled="saving"
-            class="btn btn-success btn-sm"
-            type="submit"
+            class="btn btn-primary btn-sm"
+            type="button"
+            @click="toggleForm"
           >
-            {{ saving ? 'Booking…' : 'Book' }}
+            {{ showForm ? 'Cancel' : 'Book this resource' }}
           </button>
-        </form>
-      </template>
+          <form
+            v-if="showForm"
+            class="add-form"
+            @submit.prevent="submitBooking"
+          >
+            <label class="form-label">
+              Available from
+              <input
+                v-model="bookStart"
+                :max="maxTime"
+                :min="minTime"
+                class="form-control form-control-sm"
+                required
+                type="datetime-local"
+              />
+            </label>
+            <label class="form-label">
+              Available until
+              <input
+                v-model="bookEnd"
+                :max="maxTime"
+                :min="bookStart || minTime"
+                class="form-control form-control-sm"
+                required
+                type="datetime-local"
+              />
+            </label>
+            <p v-if="createError" class="message error">{{ createError }}</p>
+            <button
+              :disabled="saving"
+              class="btn btn-success btn-sm"
+              type="submit"
+            >
+              {{ saving ? 'Booking…' : 'Book' }}
+            </button>
+          </form>
+        </template>
         <!-- Bottom half: week calendar -->
         <div class="window calendar">
           <div class="titlebar">

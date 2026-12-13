@@ -11,7 +11,6 @@ const resourceNames = ref(new Map<number, string>());
 const loading = ref(true);
 const error = ref('');
 
-
 const formatDateTime = (iso: string) =>
   new Date(iso).toLocaleString([], {
     day: 'numeric',
@@ -24,7 +23,6 @@ const formatDateTime = (iso: string) =>
 
 const resourceName = (id: number) =>
   resourceNames.value.get(id) ?? `Resource #${id}`;
-
 
 const confirmingId = ref(0);
 const cancellingId = ref(0);
