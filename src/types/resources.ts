@@ -4,6 +4,7 @@ export interface Resource {
   description: string;
   availableFrom: string;
   availableUntil: string;
+  ownerId: string;
 }
 
 // A period when a resource is already booked.

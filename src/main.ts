@@ -21,8 +21,8 @@ app.use(VueKeyCloak, {
     onLoad: 'check-sso',
     enableLogging: import.meta.env.DEV,
   },
-  onReady: () => {
-    setKeycloakReady();
+  onReady: (keycloak) => {
+    setKeycloakReady(keycloak);
   },
 });
 

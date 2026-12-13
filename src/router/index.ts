@@ -41,6 +41,18 @@ const router = createRouter({
       component: () => import('@/view/ResourceDetailsView.vue'),
       meta: { title: 'Resource Details', requiresAuth: false },
     },
+    {
+      path: '/resource-home/mine',
+      name: 'MyBookings',
+      component: () => import('@/view/MyBookings.vue'),
+      meta: { title: 'My Bookings', requiresAuth: true },
+    },
+    {
+      path: '/resource-home/admin',
+      name: 'AdminBookings',
+      component: () => import('@/view/AllBookingsView.vue'),
+      meta: { title: 'Admin Bookings', requiresAuth: true },
+    },
   ],
 });
 
