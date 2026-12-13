@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import { onMounted, ref } from 'vue';
 
-import { getMyBookings } from '@/api/bookings';
+import { getMyBookings, deleteBooking } from '@/api/bookings';
 import { getResources } from '@/api/resources';
 import type { Booking } from '@/types/booking';
 
@@ -10,6 +10,7 @@ const bookings = ref<Booking[]>([]);
 const resourceNames = ref(new Map<number, string>());
 const loading = ref(true);
 const error = ref('');
+
 
 const formatDateTime = (iso: string) =>
   new Date(iso).toLocaleString([], {
@@ -23,6 +24,30 @@ const formatDateTime = (iso: string) =>
 
 const resourceName = (id: number) =>
   resourceNames.value.get(id) ?? `Resource #${id}`;
+
+
+const confirmingId = ref(0);
+const cancellingId = ref(0);
+const cancelError = ref('');
+
+const onCancel = async (booking: Booking) => {
+  if (confirmingId.value !== booking.id) {
+    confirmingId.value = booking.id;
+    cancelError.value = '';
+    return;
+  }
+  cancellingId.value = booking.id;
+  try {
+    await deleteBooking(booking.id);
+    booking.status = 'cancelled';
+  } catch (error_) {
+    cancelError.value =
+      error_ instanceof Error ? error_.message : 'Something went wrong';
+  } finally {
+    confirmingId.value = 0;
+    cancellingId.value = 0;
+  }
+};
 
 onMounted(async () => {
   try {
@@ -59,7 +84,9 @@ onMounted(async () => {
         You have no bookings yet.
       </p>
 
-      <template v-else>
+      <p v-if="cancelError" class="cancel-error">{{ cancelError }}</p>
+
+      <template v-if="!loading && !error && bookings.length > 0">
         <div
           v-for="booking in bookings"
           :key="booking.id"
@@ -67,7 +94,7 @@ onMounted(async () => {
           :class="{ cancelled: booking.status !== 'active' }"
         >
           <div class="titlebar">
-            <span>{{ resourceName(booking.resource_id) }}</span>
+            <span>{{ resourceName(booking.resourceId) }}</span>
             <span class="muted">
               {{ booking.status === 'active' ? `#${booking.id}` : 'Cancelled' }}
             </span>
@@ -81,6 +108,28 @@ onMounted(async () => {
               <strong>Until:</strong>
               {{ formatDateTime(booking.end) }}
             </div>
+            <div v-if="booking.status === 'active'" class="cancel-row">
+              <button
+                :disabled="cancellingId === booking.id"
+                class="btn btn-outline-danger btn-sm"
+                type="button"
+                @click="onCancel(booking)"
+              >
+                {{
+                  confirmingId === booking.id
+                    ? 'Sure? Click again'
+                    : 'Cancel booking'
+                }}
+              </button>
+              <button
+                v-if="confirmingId === booking.id"
+                class="btn btn-outline-secondary btn-sm"
+                type="button"
+                @click="confirmingId = 0"
+              >
+                Keep it
+              </button>
+            </div>
           </div>
         </div>
       </template>
@@ -93,6 +142,18 @@ onMounted(async () => {
   box-sizing: border-box;
 }
 
+.cancel-row {
+  display: flex;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.cancel-error {
+  margin: 0;
+  font-size: 12px;
+  color: #c0392b;
+  flex-shrink: 0;
+}
 .page {
   height: 100vh;
   display: flex;

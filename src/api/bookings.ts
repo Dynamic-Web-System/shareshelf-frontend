@@ -25,7 +25,7 @@ interface BookingResponse {
 
 const toBooking = (data: BookingResponse): Booking => ({
   id: data.id,
-  resource_id: data.resource_id,
+  resourceId: data.resource_id,
   start: data.start,
   end: data.end,
   status: data.status,
@@ -72,4 +72,11 @@ export const getMyBookings = async (): Promise<Booking[]> => {
   }
   const data = (await response.json()) as BookingResponse[];
   return data.map((booking) => toBooking(booking));
+};
+
+export const deleteBooking = async (id: number): Promise<void> => {
+  const response = await authFetch(`/bookings/${id}`, { method: 'DELETE' });
+  if (!response.ok) {
+    throw new Error(`Could not delete booking (HTTP ${response.status})`);
+  }
 };

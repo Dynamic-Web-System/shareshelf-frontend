@@ -1,10 +1,10 @@
 <script lang="ts" setup>
 import { computed, nextTick, onMounted, ref, useTemplateRef } from 'vue';
-import { useRoute } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 import { useKeycloak } from '@dsb-norge/vue-keycloak-js';
 
 import { createBooking, getBookedWindows } from '@/api/bookings';
-import { getResource } from '@/api/resources';
+import { getResource, deleteResource } from '@/api/resources';
 import type { Resource, TimeWindow } from '@/types/resources';
 
 const keycloak = useKeycloak();
@@ -29,6 +29,7 @@ const MS_PER_HOUR = 3_600_000;
 const hours = Array.from({ length: 24 }, (_item, hour) => hour);
 
 const route = useRoute();
+const router = useRouter();
 const resourceId = Number(route.params.id);
 
 const resource = ref<Resource>();
@@ -205,6 +206,41 @@ const submitBooking = async () => {
   }
 };
 
+// ---------- Delete ----------
+// Only the owner or an admin sees the button (the backend checks it too).
+const canDelete = computed(() => {
+  if (!keycloak.authenticated || !resource.value) {
+    return false;
+  }
+  const isOwner = keycloak.subject === resource.value.ownerId;
+  const isAdmin = keycloak.hasRealmRole?.('admin') === true;
+  return isOwner || isAdmin;
+});
+
+// First click asks "Sure?", the second one deletes.
+const confirmDelete = ref(false);
+const deleting = ref(false);
+const deleteError = ref('');
+
+const onDelete = async () => {
+  if (!confirmDelete.value) {
+    confirmDelete.value = true;
+    return;
+  }
+  deleteError.value = '';
+  deleting.value = true;
+  try {
+    await deleteResource(resourceId);
+    await router.push({ name: 'ResourceHome' });
+  } catch (error_) {
+    deleteError.value =
+      error_ instanceof Error ? error_.message : 'Something went wrong';
+    confirmDelete.value = false;
+  } finally {
+    deleting.value = false;
+  }
+};
+
 onMounted(async () => {
   if (!Number.isInteger(resourceId)) {
     error.value = 'Resource not found';
@@ -230,6 +266,8 @@ onMounted(async () => {
   }
   await scrollToFirstBooking();
 });
+
+
 
 </script>
 
@@ -272,6 +310,31 @@ onMounted(async () => {
                 {{ booked.length === 1 ? 'time' : 'times' }}
               </dd>
             </dl>
+            <div v-if="canDelete" class="delete-row">
+              <button
+                :disabled="deleting"
+                class="btn btn-danger btn-sm"
+                type="button"
+                @click="onDelete"
+              >
+                {{
+                  confirmDelete
+                    ? 'Sure? Click again to delete'
+                    : 'Delete resource'
+                }}
+              </button>
+              <button
+                v-if="confirmDelete"
+                class="btn btn-outline-secondary btn-sm"
+                type="button"
+                @click="confirmDelete = false"
+              >
+                Cancel
+              </button>
+              <span v-if="deleteError" class="delete-error">{{
+                deleteError
+              }}</span>
+            </div>
           </div>
         </div>
         <template v-if="keycloak.authenticated">
@@ -618,6 +681,18 @@ onMounted(async () => {
 
 .booked-swatch {
   background: #343a40;
+}
+
+.delete-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.delete-error {
+  font-size: 12px;
+  color: #c0392b;
 }
 
 .book-btn {

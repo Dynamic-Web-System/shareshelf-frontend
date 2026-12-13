@@ -8,6 +8,7 @@ interface ResourceResponse {
   description: string;
   available_from: string;
   available_until: string;
+  owner_id: string;
 }
 
 interface NewResource {
@@ -24,6 +25,7 @@ const toResource = (data: ResourceResponse): Resource => ({
   description: data.description,
   availableFrom: data.available_from,
   availableUntil: data.available_until,
+  ownerId: data.owner_id
 });
 
 export const getResources = async (): Promise<Resource[]> => {
@@ -56,4 +58,11 @@ export const createResource = async (input: NewResource): Promise<Resource> => {
     throw new Error(`Could not create resource (HTTP ${response.status})`);
   }
   return toResource((await response.json()) as ResourceResponse);
+};
+
+export const deleteResource = async (id: number): Promise<void> => {
+  const response = await authFetch(`/resources/${id}`, { method: 'DELETE' });
+  if (!response.ok) {
+    throw new Error(`Could not delete resource (HTTP ${response.status})`);
+  }
 };

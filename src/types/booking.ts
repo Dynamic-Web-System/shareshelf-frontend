@@ -1,6 +1,6 @@
 export interface Booking {
   id: number;
-  resource_id: number;
+  resourceId: number;
   start: string;
   end: string;
   status: string;
