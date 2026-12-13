@@ -86,6 +86,13 @@ onMounted(async () => {
           <RouterLink :to="{ name: 'MyBookings' }" class="btn btn-primary btn-sm">
             My bookings
           </RouterLink>
+          <RouterLink
+            v-if="keycloak.hasRealmRole?.('admin')"
+            :to="{ name: 'AdminBookings' }"
+            class="btn btn-outline-primary btn-sm"
+          >
+            All bookings
+          </RouterLink>
         </div>
         <form v-if="showForm" class="add-form" @submit.prevent="submitResource">
           <input

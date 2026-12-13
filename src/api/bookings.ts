@@ -21,6 +21,7 @@ interface BookingResponse {
   start: string;
   end: string;
   status: string;
+  user_id: string;
 }
 
 const toBooking = (data: BookingResponse): Booking => ({
@@ -29,6 +30,7 @@ const toBooking = (data: BookingResponse): Booking => ({
   start: data.start,
   end: data.end,
   status: data.status,
+  userId: data.user_id,
 });
 
 const toTimeWindow = (data: BookedWindowResponse): TimeWindow => ({
@@ -69,6 +71,18 @@ export const getMyBookings = async (): Promise<Booking[]> => {
   const response = await authFetch('/bookings/mine');
   if (!response.ok) {
     throw new Error(`Could not load your bookings (HTTP ${response.status})`);
+  }
+  const data = (await response.json()) as BookingResponse[];
+  return data.map((booking) => toBooking(booking));
+};
+
+export const getAllBookings = async (): Promise<Booking[]> => {
+  const response = await authFetch('/bookings/all');
+  if (response.status === 403) {
+    throw new Error('Admins only');
+  }
+  if (!response.ok) {
+    throw new Error(`Could not load bookings (HTTP ${response.status})`);
   }
   const data = (await response.json()) as BookingResponse[];
   return data.map((booking) => toBooking(booking));
