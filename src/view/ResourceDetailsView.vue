@@ -1,10 +1,19 @@
 <script lang="ts" setup>
 import { computed, nextTick, onMounted, ref, useTemplateRef } from 'vue';
 import { useRoute } from 'vue-router';
+import { useKeycloak } from '@dsb-norge/vue-keycloak-js';
 
-import { getBookedWindows } from '@/api/bookings';
+import { createBooking, getBookedWindows } from '@/api/bookings';
 import { getResource } from '@/api/resources';
 import type { Resource, TimeWindow } from '@/types/resources';
+
+const keycloak = useKeycloak();
+const showForm = ref(false);
+const saving = ref(false);
+const createError = ref('');
+const bookStart = ref('');
+const bookEnd = ref('');
+
 
 // A coloured block in one day column of the calendar.
 interface CalendarBlock {
@@ -149,6 +158,53 @@ const scrollToFirstBooking = async () => {
   calBody.value.scrollTop = Math.max(top - HOUR_HEIGHT, 0);
 };
 
+const toInputValue = (iso: string) => {
+  const date = new Date(iso);
+  date.setMinutes(date.getMinutes() - date.getTimezoneOffset());
+  return date.toISOString().slice(0, 16);
+};
+
+// Only allow picking times inside the resource's availability.
+const minTime = computed(() =>
+  resource.value ? toInputValue(resource.value.availableFrom) : '',
+);
+const maxTime = computed(() =>
+  resource.value ? toInputValue(resource.value.availableUntil) : '',
+);
+
+const resetForm = () => {
+  bookStart.value = '';
+  bookEnd.value = '';
+  createError.value = '';
+};
+
+const toggleForm = () => {
+  showForm.value = !showForm.value;
+  resetForm();
+};
+
+const submitBooking = async () => {
+  createError.value = '';
+  saving.value = true;
+  try {
+    // The datetime-local value has no time zone, so toISOString() makes it UTC
+    const created = await createBooking({
+      resource_id: resourceId,
+      start: new Date(bookStart.value).toISOString(),
+      end: new Date(bookEnd.value).toISOString(),
+    });
+    booked.value.push(created);
+    resetForm();
+    showForm.value = false;
+    await scrollToFirstBooking()
+  } catch (error_) {
+    createError.value =
+      error_ instanceof Error ? error_.message : 'Something went wrong';
+  } finally {
+    saving.value = false;
+  }
+};
+
 onMounted(async () => {
   if (!Number.isInteger(resourceId)) {
     error.value = 'Resource not found';
@@ -174,6 +230,7 @@ onMounted(async () => {
   }
   await scrollToFirstBooking();
 });
+
 </script>
 
 <template>
@@ -217,7 +274,47 @@ onMounted(async () => {
             </dl>
           </div>
         </div>
-
+        <template v-if="keycloak.authenticated">
+        <button
+          class="btn btn-primary btn-sm"
+          type="button"
+          @click="toggleForm"
+        >
+          {{ showForm ? 'Cancel' : 'Book this resource' }}
+        </button>
+        <form v-if="showForm" class="add-form" @submit.prevent="submitBooking">
+          <label class="form-label">
+            Available from
+            <input
+              v-model="bookStart"
+              :max="maxTime"
+              :min="minTime"
+              class="form-control form-control-sm"
+              required
+              type="datetime-local"
+            />
+          </label>
+          <label class="form-label">
+            Available until
+            <input
+              v-model="bookEnd"
+              :max="maxTime"
+              :min="bookStart || minTime"
+              class="form-control form-control-sm"
+              required
+              type="datetime-local"
+            />
+          </label>
+          <p v-if="createError" class="message error">{{ createError }}</p>
+          <button
+            :disabled="saving"
+            class="btn btn-success btn-sm"
+            type="submit"
+          >
+            {{ saving ? 'Booking…' : 'Book' }}
+          </button>
+        </form>
+      </template>
         <!-- Bottom half: week calendar -->
         <div class="window calendar">
           <div class="titlebar">
@@ -521,6 +618,31 @@ onMounted(async () => {
 
 .booked-swatch {
   background: #343a40;
+}
+
+.book-btn {
+  align-self: flex-start;
+  flex-shrink: 0;
+}
+
+.add-form {
+  flex-shrink: 0;
+  display: flex;
+  gap: 8px;
+  align-items: flex-end;
+  padding: 8px;
+  border: 1px solid #6c757d;
+  border-radius: 4px;
+  background: #f8f9fa;
+  font-size: 12px;
+}
+
+.add-form .form-label {
+  margin: 0;
+}
+
+.add-form .message {
+  margin: 0;
 }
 
 .message {

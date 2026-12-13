@@ -75,14 +75,18 @@ onMounted(async () => {
   <div class="page">
     <div class="container">
       <template v-if="keycloak.authenticated">
-        <button
-          class="btn btn-primary btn-sm"
-          type="button"
-          @click="toggleForm"
-        >
-          {{ showForm ? 'Cancel' : 'Add resource' }}
-        </button>
-
+        <div class="actions">
+          <button
+            class="btn btn-primary btn-sm"
+            type="button"
+            @click="toggleForm"
+          >
+            {{ showForm ? 'Cancel' : 'Add resource' }}
+          </button>
+          <RouterLink :to="{ name: 'MyBookings' }" class="btn btn-primary btn-sm">
+            My bookings
+          </RouterLink>
+        </div>
         <form v-if="showForm" class="add-form" @submit.prevent="submitResource">
           <input
             v-model="name"
@@ -260,5 +264,14 @@ onMounted(async () => {
 
 .message.error {
   color: #c0392b;
+}
+.actions {
+  display: flex;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.actions .btn {
+  flex: 1;
 }
 </style>
