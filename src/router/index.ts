@@ -15,12 +15,6 @@ const router = createRouter({
       meta: { title: 'Home' },
     },
     {
-      path: '/need-auth',
-      name: 'NeedAuth',
-      component: () => import('@/view/NeedAuthView.vue'),
-      meta: { title: 'Need Auth', requiresAuth: true },
-    },
-    {
       path: '/me',
       name: 'Me',
       component: () => import('@/view/MeView.vue'),
