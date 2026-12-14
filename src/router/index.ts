@@ -20,6 +20,12 @@ const router = createRouter({
       component: () => import('@/view/MeView.vue'),
       meta: { title: 'My account', requiresAuth: true },
     },
+    {
+      path: '/gdpr',
+      name: 'Gdpr',
+      component: () => import('@/view/GdprView.vue'),
+      meta: { title: 'Privacy and GDPR' },
+    },
 
     // Resource Service routes
     {
